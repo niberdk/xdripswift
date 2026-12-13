@@ -12,7 +12,6 @@ import SwiftUI
 import UIKit
 import WidgetKit
 import XCTest
-@testable import xdrip
 
 final class DesignShotsWidgetTests: XCTestCase {
 

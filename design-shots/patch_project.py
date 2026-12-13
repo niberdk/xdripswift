@@ -188,6 +188,17 @@ def enable_asset_symbols_for_tests(text):
     return text[: block.start(1)] + line + text[block.start(1):]
 
 
+def strip_app_import_for_widget_pass():
+    """Widget pass: the widget sources carry their own copies of app files (some declare protocol
+    conformances such as Double: RawRepresentable), and a second copy visible through
+    `@testable import xdrip` is a 'redundant conformance' error. Nothing in the harness needs it."""
+    support = ROOT / "design-shots" / SHOT_FILES[0]
+    text = support.read_text(encoding="utf-8")
+    if "@testable import xdrip\n" in text:
+        support.write_text(text.replace("@testable import xdrip\n", ""), encoding="utf-8")
+        print("removed @testable import from " + support.name + " (CI checkout only)")
+
+
 def patch_project(with_widgets):
     text = PBX.read_text(encoding="utf-8")
 
@@ -212,6 +223,7 @@ def patch_project(with_widgets):
         patched = keep_only_widget_pass_sources(patched, {e[0] for e in entries})
         patched = add_app_assets(patched)
         patched = enable_asset_symbols_for_tests(patched)
+        strip_app_import_for_widget_pass()
 
     if patched != text:
         PBX.write_text(patched, encoding="utf-8")
