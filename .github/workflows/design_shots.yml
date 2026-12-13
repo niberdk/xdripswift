@@ -1,0 +1,178 @@
+name: Design shots
+run-name: Design shots (${{ github.ref_name }})
+
+# Renders PNG screenshots of the xDrip4iOS Home screen (demo glucose data) in an iOS Simulator,
+# so a design change can be judged without a local Xcode. No signing, no secrets, no TestFlight.
+# Runs on every push to design-a3 and by hand. Artifact: design-shots (PNG files).
+#
+# How it works (details in design-shots/): design-shots/patch_project.py adds the harness test
+# files to the xdripTests target in this checkout only, then an XCTest hosts the real RootHomeView
+# in a UIWindow and saves it with drawHierarchy.
+
+on:
+  push:
+    branches:
+      - design-a3
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: design-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SHOTS_DIR: /tmp/design-shots
+  SHOTS_LOG: /tmp/design-shots-log.txt
+
+jobs:
+  shots:
+    name: Render Home screenshots
+    runs-on: macos-26
+    timeout-minutes: 60
+
+    steps:
+      - name: Select Xcode version
+        run: sudo xcode-select --switch /Applications/Xcode_26.2.app/Contents/Developer
+
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          xcrun simctl list devicetypes | grep -i "iphone" | tail -15
+
+      - name: Prepare test target (CI checkout only)
+        run: python3 design-shots/patch_project.py
+
+      - name: Create and boot an iPhone simulator
+        run: |
+          set -euo pipefail
+          RUNTIME=$(xcrun simctl list runtimes -j | python3 -c '
+          import json, sys
+          runtimes = [r for r in json.load(sys.stdin)["runtimes"] if r.get("isAvailable") and r.get("platform") == "iOS"]
+          runtimes.sort(key=lambda r: [int(p) for p in r["version"].split(".")])
+          print(runtimes[-1]["identifier"])
+          ')
+          echo "runtime: $RUNTIME"
+          UDID=""
+          for TYPE in iPhone-16 iPhone-16-Pro iPhone-15 iPhone-17; do
+            if UDID=$(xcrun simctl create "design-shots" "com.apple.CoreSimulator.SimDeviceType.$TYPE" "$RUNTIME" 2>/dev/null); then
+              echo "device type: $TYPE"
+              break
+            fi
+            UDID=""
+          done
+          if [ -z "$UDID" ]; then echo "could not create an iPhone simulator"; exit 1; fi
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl list devices | grep "$UDID"
+
+      - name: Build app and tests for the simulator
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -workspace xdrip.xcworkspace \
+            -scheme xdrip \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=YES \
+            > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { echo "BUILD FAILED"; grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -60; echo "----- last 80 lines -----"; tail -80 "$RUNNER_TEMP/build.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/build.log"
+
+      - name: Render Home (stock)
+        run: |
+          rm -rf "$SHOTS_DIR" "$SHOTS_LOG"
+          mkdir -p "$SHOTS_DIR" "$RUNNER_TEMP/live"
+          export TEST_RUNNER_DESIGN_SHOTS_DIR="$SHOTS_DIR"
+          # Raw simulator screenshots while the test runs, as a second opinion if a picture looks wrong.
+          ( while true; do xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/live/home-$(date +%H%M%S).png" || true; sleep 2; done ) >/dev/null 2>&1 &
+          LIVE_PID=$!
+          set +e
+          xcodebuild test-without-building \
+            -workspace xdrip.xcworkspace \
+            -scheme xdrip \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            -only-testing:xdripTests/DesignShotsHomeTests \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/home.xcresult" \
+            > "$RUNNER_TEMP/home.log" 2>&1
+          STATUS=$?
+          set -e
+          kill $LIVE_PID 2>/dev/null || true
+          echo "xcodebuild exit status: $STATUS"
+          grep -E "error:|\*\* TEST|Test Case|design-shots\]" "$RUNNER_TEMP/home.log" | head -80 || true
+          if [ "$STATUS" -ne 0 ]; then
+            echo "----- last 120 lines -----"
+            tail -120 "$RUNNER_TEMP/home.log"
+            exit "$STATUS"
+          fi
+
+      # Best effort: the lock-screen and home-screen widget views. A problem here must never cost
+      # the Home pictures, so it is a separate build and test run that may fail on its own.
+      - name: Render widgets (best effort)
+        id: widgets
+        continue-on-error: true
+        run: |
+          python3 design-shots/patch_project.py --widgets
+          export TEST_RUNNER_DESIGN_SHOTS_DIR="$SHOTS_DIR"
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -workspace xdrip.xcworkspace \
+            -scheme xdrip \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=YES \
+            > "$RUNNER_TEMP/build-widgets.log" 2>&1 \
+            || { echo "WIDGET BUILD FAILED"; grep -E "error:" "$RUNNER_TEMP/build-widgets.log" | sort -u | head -60; tail -40 "$RUNNER_TEMP/build-widgets.log"; exit 1; }
+          xcodebuild test-without-building \
+            -workspace xdrip.xcworkspace \
+            -scheme xdrip \
+            -destination "platform=iOS Simulator,id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
+            -only-testing:xdripTests/DesignShotsWidgetTests \
+            -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/widgets.xcresult" \
+            > "$RUNNER_TEMP/widgets.log" 2>&1 \
+            || { echo "WIDGET TEST FAILED"; grep -E "error:|Test Case" "$RUNNER_TEMP/widgets.log" | head -40; tail -80 "$RUNNER_TEMP/widgets.log"; exit 1; }
+          grep -E "\*\* TEST|Test Case" "$RUNNER_TEMP/widgets.log" | head -20 || true
+
+      - name: List pictures
+        if: always()
+        run: |
+          ls -la "$SHOTS_DIR" || true
+          file "$SHOTS_DIR"/*.png || true
+          cat "$SHOTS_LOG" || true
+          echo "widgets step outcome: ${{ steps.widgets.outcome }}"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: design-shots
+          path: /tmp/design-shots/*.png
+          if-no-files-found: error
+
+      - name: Upload debug material
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: design-shots-debug
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/live
+            ${{ runner.temp }}/home.log
+            ${{ runner.temp }}/widgets.log
+            ${{ runner.temp }}/build.log
+            ${{ runner.temp }}/build-widgets.log
+            ${{ runner.temp }}/home.xcresult
+            ${{ runner.temp }}/widgets.xcresult
+            /tmp/design-shots-log.txt
+          if-no-files-found: ignore
