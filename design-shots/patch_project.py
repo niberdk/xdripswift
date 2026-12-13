@@ -45,6 +45,7 @@ WIDGET_EXCLUDE = {"XDripWidgetBundle.swift"}
 # The app's colour catalogue (colorPrimary/Secondary/Tertiary), so the widget views find their colours.
 APP_ASSETS_REF = "F8AC426621ADEBD70078C348"
 TEST_RESOURCES_PHASE = "4F2600333002000200000001"
+TEST_DEBUG_CONFIG = "4F2600613002000200000001"  # xdripTests, Debug
 
 
 def fail(message):
@@ -171,6 +172,22 @@ def add_app_assets(text):
     return text[: end.start()] + line + text[end.start():]
 
 
+def enable_asset_symbols_for_tests(text):
+    """Generate Swift colour symbols (.colorPrimary ...) for the test target only, so the app and
+    widget targets keep their settings and stay cached between the two passes."""
+    block = re.search(
+        r"\t\t" + TEST_DEBUG_CONFIG + r" /\* Debug \*/ = \{\n\t\t\tisa = XCBuildConfiguration;\n\t\t\tbuildSettings = \{\n(.*?)\t\t\t\};",
+        text,
+        re.S,
+    )
+    if not block:
+        fail("xdripTests Debug configuration not found")
+    if "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS" in block.group(1):
+        return text
+    line = "\t\t\t\tASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;\n"
+    return text[: block.start(1)] + line + text[block.start(1):]
+
+
 def patch_project(with_widgets):
     text = PBX.read_text(encoding="utf-8")
 
@@ -194,6 +211,7 @@ def patch_project(with_widgets):
     if with_widgets:
         patched = keep_only_widget_pass_sources(patched, {e[0] for e in entries})
         patched = add_app_assets(patched)
+        patched = enable_asset_symbols_for_tests(patched)
 
     if patched != text:
         PBX.write_text(patched, encoding="utf-8")
