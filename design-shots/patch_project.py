@@ -38,20 +38,13 @@ WIDGET_TARGET = "xDrip Widget Extension"
 SHOT_FILES = ["DesignShotsSupport.swift", "DesignShotsHomeTests.swift"]
 WIDGET_SHOT_FILES = ["DesignShotsWidgetTests.swift"]
 
-# Widget-only sources (names as listed in the widget extension's Sources build phase). The
-# @main bundle and the Live Activity files are deliberately left out.
-WIDGET_SOURCES = [
-    "XDripWidget.swift",
-    "XDripWidget+Entry.swift",
-    "XDripWidget+EntryView.swift",
-    "XDripWidget+Provider.swift",
-    "SystemSmallView.swift",
-    "SystemMediumView.swift",
-    "SystemLargeView.swift",
-    "AccessoryCircularView.swift",
-    "AccessoryRectangularView.swift",
-    "ConstantsWidgetExtension.swift",
-]
+# The widget pass compiles the widget extension's whole source list into the test target, except
+# the @main bundle. The shared app files it needs (ConstantsHomeView, TherapyMetrics, ...) come along.
+WIDGET_EXCLUDE = {"XDripWidgetBundle.swift"}
+
+# The app's colour catalogue (colorPrimary/Secondary/Tertiary), so the widget views find their colours.
+APP_ASSETS_REF = "F8AC426621ADEBD70078C348"
+TEST_RESOURCES_PHASE = "4F2600333002000200000001"
 
 
 def fail(message):
@@ -144,11 +137,46 @@ def add_to_test_target(text, entries):
     return text
 
 
+def keep_only_widget_pass_sources(text, wanted):
+    """Widget pass only: the widget files now define their own copies of some app types, which
+    would clash with the existing tests that use the app's types. Those tests (and the Home
+    harness, already rendered in the first pass) are dropped from the CI checkout's test target."""
+    span = phase_files_span(text, sources_phase_id(text, TEST_TARGET))
+    kept = []
+    for line in span.group(1).splitlines(keepends=True):
+        name = re.search(r"/\* (.+?) in Sources \*/", line)
+        if name and name.group(1) in wanted:
+            kept.append(line)
+    return text[: span.start(1)] + "".join(kept) + text[span.end(1):]
+
+
+def add_app_assets(text):
+    build_id = new_id("build:resources:assets")
+    if build_id in text:
+        return text
+    phase = re.search(
+        r"\t\t" + TEST_RESOURCES_PHASE + r" /\* Resources \*/ = \{\n\t\t\tisa = PBXResourcesBuildPhase;\n"
+        r"\t\t\tbuildActionMask = \d+;\n\t\t\tfiles = \(\n(.*?)\t\t\t\);",
+        text,
+        re.S,
+    )
+    if not phase:
+        fail("test target Resources phase not found")
+    text = text[: phase.end(1)] + "\t\t\t\t%s /* Assets.xcassets in Resources */,\n" % build_id + text[phase.end(1):]
+    end = re.search(r"^[ \t]*/\* End PBXBuildFile section \*/", text, re.M)
+    line = "\t\t%s /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = %s /* Assets.xcassets */; };\n" % (
+        build_id,
+        APP_ASSETS_REF,
+    )
+    return text[: end.start()] + line + text[end.start():]
+
+
 def patch_project(with_widgets):
     text = PBX.read_text(encoding="utf-8")
 
     entries = []
-    shot_files = list(SHOT_FILES) + (list(WIDGET_SHOT_FILES) if with_widgets else [])
+    # Widget pass: Support + widget harness only (the Home harness already ran in the first pass).
+    shot_files = ([SHOT_FILES[0]] + list(WIDGET_SHOT_FILES)) if with_widgets else list(SHOT_FILES)
     for name in shot_files:
         if not (ROOT / "design-shots" / name).exists():
             fail("missing file design-shots/" + name)
@@ -156,13 +184,16 @@ def patch_project(with_widgets):
 
     if with_widgets:
         refs = widget_file_refs(text)
-        for name in WIDGET_SOURCES:
-            if name not in refs:
-                fail("widget source not found in widget target: " + name)
+        for name in sorted(refs):
+            if name in WIDGET_EXCLUDE:
+                continue
             # Reuse the existing file reference; only the build file entry is new.
             entries.append((name, refs[name], None, "widget:" + name))
 
     patched = add_to_test_target(text, entries)
+    if with_widgets:
+        patched = keep_only_widget_pass_sources(patched, {e[0] for e in entries})
+        patched = add_app_assets(patched)
 
     if patched != text:
         PBX.write_text(patched, encoding="utf-8")

@@ -131,7 +131,7 @@ jobs:
             -destination "platform=iOS Simulator,id=$UDID" \
             -derivedDataPath "$RUNNER_TEMP/derived" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            ONLY_ACTIVE_ARCH=YES \
+            ONLY_ACTIVE_ARCH=YES ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS=YES \
             > "$RUNNER_TEMP/build-widgets.log" 2>&1 \
             || { echo "WIDGET BUILD FAILED"; grep -E "error:" "$RUNNER_TEMP/build-widgets.log" | sort -u | head -60; tail -40 "$RUNNER_TEMP/build-widgets.log"; exit 1; }
           xcodebuild test-without-building \
