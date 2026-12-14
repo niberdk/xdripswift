@@ -353,6 +353,9 @@ public enum GlucoseChartType: CaseIterable {
         switch self {
         case .widgetSystemSmallStandBy:
             return ConstantsGlucoseChartSwiftUI.yAxisLowHighLineColorSystemSmallStandBy
+        case .miniChart:
+            // Home 24 h overview only (A3): faint guides
+            return ConstantsGlucoseChartSwiftUI.yAxisLowHighLineColor.opacity(0.15)
         default:
             return ConstantsGlucoseChartSwiftUI.yAxisLowHighLineColor
         }

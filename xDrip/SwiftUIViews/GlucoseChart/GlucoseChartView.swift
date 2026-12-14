@@ -482,10 +482,8 @@ struct GlucoseChartView: View {
         }
 
         switch style {
-        case .objective, .secondaryObjective:
-            return ConstantsGlucoseChartSwiftUI.yAxisMainChartObjectiveLabelColor
-        case .dimmed:
-            return ConstantsGlucoseChartSwiftUI.yAxisMainChartDimmedLabelColor
+        case .objective, .secondaryObjective, .dimmed:
+            return ConstantsGlucoseChartSwiftUI.homeAxisLabelColor
         }
     }
 
@@ -990,7 +988,7 @@ struct GlucoseChartView: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                                 .opacity(shouldHideLabel ? 0 : 1)
-                                .foregroundStyle(usesMainChartYAxisContext ? ConstantsGlucoseChartSwiftUI.homeXAxisLabelColor : ConstantsGlucoseChartSwiftUI.xAxisLabelColor)
+                                .foregroundStyle(usesMainChartYAxisContext ? ConstantsGlucoseChartSwiftUI.homeAxisLabelColor : ConstantsGlucoseChartSwiftUI.xAxisLabelColor)
                                 .font(.footnote)
                                 .monospacedDigit()
                                 .frame(width: ConstantsGlucoseChartSwiftUI.xAxisLabelWidth, alignment: .center)

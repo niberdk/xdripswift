@@ -81,8 +81,8 @@ enum ConstantsGlucoseChartSwiftUI {
     
     static let xAxisGridLineColor = Color(white: 0.4)
     static let xAxisLabelColor = Color(.colorSecondary)
-    // Home main chart only (A3): small tertiary time labels
-    static let homeXAxisLabelColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
+    // Home main chart only (A3): small tertiary axis labels (time and y)
+    static let homeAxisLabelColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
     // separate midnight styling keeps day-boundary markers visible without changing normal gridlines
     static let xAxisMidnightGridLineColor = Color(white: 0.35)
     static let xAxisMidnightGridLineSize: Double = 1.25
@@ -136,8 +136,8 @@ enum ConstantsGlucoseChartSwiftUI {
     static let yAxisMainChartLabelWidthInMgDl: CGFloat = 30
     static let yAxisMainChartLabelWidthInMmol: CGFloat = 38
     static let yAxisMainChartLabelOffsetX: CGFloat = 0
-    static let yAxisMainChartObjectiveLabelColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
-    static let yAxisMainChartDimmedLabelColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
+    static let yAxisMainChartObjectiveLabelColor = Color.white
+    static let yAxisMainChartDimmedLabelColor = Color.gray
 
 
     // ------------------------------------------
