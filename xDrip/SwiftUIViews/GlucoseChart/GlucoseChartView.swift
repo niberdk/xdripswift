@@ -901,9 +901,18 @@ struct GlucoseChartView: View {
 
             // Optional overview overlay used by mini charts to show the larger chart's visible time window.
             //
-            // This is intentionally data-driven from `chartState` so normal charts ignore it. If the
-            // clear window is completely off-screen, the whole plot area is dimmed with no edge bars.
-            if overlayWindowIsOutsideVisibleRange {
+            // Home mini-chart highlights only the window. Other charts retain outside dimming
+            // and edge bars when their chartState supplies overlay dates.
+            if chartType == .miniChart {
+                if let overlayWindow = overlayWindow {
+                    RectangleMark(xStart: .value("Overlay window start", overlayWindow.startDate),
+                                  xEnd: .value("Overlay window end", overlayWindow.endDate),
+                                  yStart: .value("Overlay minimum", domain.lowerBound),
+                                  yEnd: .value("Overlay maximum", domain.upperBound))
+                        .foregroundStyle(ConstantsGlucoseChartSwiftUI.homeMiniChartWindowFill)
+                        .cornerRadius(ConstantsGlucoseChartSwiftUI.homeMiniChartWindowCornerRadius)
+                }
+            } else if overlayWindowIsOutsideVisibleRange {
                 RectangleMark(xStart: .value("Overlay start", visibleStartDate),
                               xEnd: .value("Overlay end", xScaleEndDate),
                               yStart: .value("Overlay minimum", domain.lowerBound),
@@ -1004,7 +1013,7 @@ struct GlucoseChartView: View {
             }
         }
         .chartYAxis {
-            if !yAxisContextMarks.labeledValues.isEmpty {
+            if !usesMainChartYAxisContext && !yAxisContextMarks.labeledValues.isEmpty {
                 AxisMarks(values: yAxisContextMarks.labeledValues) {
                     if let value = $0.as(Double.self) {
                         AxisValueLabel {
@@ -1022,7 +1031,7 @@ struct GlucoseChartView: View {
                 }
             }
 
-            if chartType.yAxisShowUrgentLowHighLines() {
+            if !usesMainChartYAxisContext && chartType.yAxisShowUrgentLowHighLines() {
                 AxisMarks(values: [urgentLowLimitInMgDl, urgentHighLimitInMgDl]) {
                     if let value = $0.as(Double.self) {
                         AxisValueLabel {

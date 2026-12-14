@@ -155,9 +155,11 @@ enum ConstantsGlucoseChartSwiftUI {
     // optional overview window, used by the home mini-chart to provide
     // a Nightscout style overview context when scrolling the main chart
     //
-    // If a chart state supplies overlay start/end dates, the renderer dims the plot area outside
-    // that window and draws visible edge bars. Normal charts will never render this unless the
-    // optional state values are present.
+    // Home mini-chart only: highlight the visible window without dimming its surroundings.
+    static let homeMiniChartWindowFill = Color.white.opacity(0.08)
+    static let homeMiniChartWindowCornerRadius: CGFloat = 3
+
+    // Other chart types retain outside dimming and edge bars when overlay dates are supplied.
     static let overlayWindowShadeColor = Color.black.opacity(0.4)
     static let overlayWindowTintColor = Color(white: 0.3).opacity(0.4)
     static let overlayWindowEdgeColor = Color.blue.opacity(0.6)

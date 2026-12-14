@@ -446,6 +446,15 @@ struct RootHomeView: View {
                 .frame(maxHeight: .infinity)
                 .layoutPriority(1)
 
+                if state.visibility.showsStatistics {
+                    RootHomeStatisticsView(
+                        state: state.statistics,
+                        statisticsDays: state.controls.statisticsDays,
+                        statisticsDaysChanged: actions.statisticsDaysChanged,
+                        action: actions.cycleStatisticsType
+                    )
+                }
+
                 if state.visibility.showsMiniChart {
                     miniChart
                 }
@@ -834,15 +843,6 @@ struct RootHomeView: View {
 
     @ViewBuilder private func lowerStatusContent() -> some View {
         VStack(spacing: Layout.bottomRowSpacing) {
-            if state.visibility.showsStatistics {
-                RootHomeStatisticsView(
-                    state: state.statistics,
-                    statisticsDays: state.controls.statisticsDays,
-                    statisticsDaysChanged: actions.statisticsDaysChanged,
-                    action: actions.cycleStatisticsType
-                )
-            }
-
             if state.visibility.showsClock {
                 RootHomeClockView(text: state.controls.clockText)
             }

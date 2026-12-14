@@ -81,11 +81,11 @@ struct RootHomeStatisticsView: View {
             }
             RootHomePieChartView(low: state.lowPercentage, inRange: state.inRangePercentage, high: state.highPercentage)
             HStack(spacing: 4) {
-                rangeLabel(state.low, limit: state.lowLimitText)
+                rangeLabel(state.low, color: ConstantsAppColors.statisticsLow, limit: state.lowLimitText)
                 Text("·")
-                rangeLabel(state.inRange)
+                rangeLabel(state.inRange, color: ConstantsAppColors.statisticsInRange)
                 Text("·")
-                rangeLabel(state.high, limit: state.highLimitText)
+                rangeLabel(state.high, color: ConstantsAppColors.statisticsHigh, limit: state.highLimitText)
             }
             .font(.system(size: 12 * textScale))
             .foregroundStyle(ConstantsAppColors.secondaryText)
@@ -112,8 +112,9 @@ struct RootHomeStatisticsView: View {
         .environment(\.rootHomeStatisticsMetricSpacing, metricSpacing)
     }
 
-    private func rangeLabel(_ metric: RootHomeMetricState, limit: String = "") -> some View {
-        Text(metric.value + " " + metric.title)
+    private func rangeLabel(_ metric: RootHomeMetricState, color: Color, limit: String = "") -> some View {
+        (Text(metric.value).foregroundColor(color)
+            + Text(" " + metric.title).foregroundColor(ConstantsAppColors.secondaryText))
             .frame(maxWidth: .infinity)
             .accessibilityLabel(metric.title + " " + limit + " " + metric.value)
     }

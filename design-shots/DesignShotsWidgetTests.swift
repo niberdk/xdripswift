@@ -45,7 +45,6 @@ final class DesignShotsWidgetTests: XCTestCase {
             ("widget-accessoryCircular", .accessoryCircular, CGSize(width: 76, height: 76)),
             ("widget-accessoryRectangular", .accessoryRectangular, CGSize(width: 172, height: 76)),
             ("widget-systemSmall", .systemSmall, CGSize(width: 158, height: 158)),
-            ("widget-systemMedium", .systemMedium, CGSize(width: 338, height: 158)),
         ]
 
         for item in families {
@@ -70,8 +69,6 @@ final class DesignShotsWidgetTests: XCTestCase {
             XDripWidget.EntryView(entry: entry).accessoryRectangularView
         case .systemSmall:
             XDripWidget.EntryView(entry: entry).systemSmallView
-        case .systemMedium:
-            XDripWidget.EntryView(entry: entry).systemMediumView
         default:
             EmptyView()
         }

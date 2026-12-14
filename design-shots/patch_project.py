@@ -39,8 +39,16 @@ SHOT_FILES = ["DesignShotsSupport.swift", "DesignShotsHomeTests.swift"]
 WIDGET_SHOT_FILES = ["DesignShotsWidgetTests.swift"]
 
 # The widget pass compiles the widget extension's whole source list into the test target, except
-# the @main bundle. The shared app files it needs (ConstantsHomeView, TherapyMetrics, ...) come along.
-WIDGET_EXCLUDE = {"XDripWidgetBundle.swift"}
+# the @main bundle and Live Activity presentation/attributes. Shared chart dependencies
+# (including LiveActivityType) remain available. Production target sources are unchanged.
+WIDGET_EXCLUDE = {
+    "XDripWidgetBundle.swift",
+    "XDripWidgetLiveActivity.swift",
+    "LiveActivityView.swift",
+    "LiveActivityViewContent.swift",
+    "LiveActivityViewContentActivityFamilies.swift",
+    "XDripWidgetAttributes.swift",
+}
 
 # The app's colour catalogue (colorPrimary/Secondary/Tertiary), so the widget views find their colours.
 APP_ASSETS_REF = "F8AC426621ADEBD70078C348"
