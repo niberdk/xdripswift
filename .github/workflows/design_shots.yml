@@ -29,9 +29,9 @@ env:
 jobs:
   shots:
     name: Render Home screenshots
-    # macos-26 (Apple silicon) sat unassigned for 15+ minutes twice (hosted macOS arm64 capacity);
-    # the Intel macOS 26 image has the same Xcode 26.2 and iOS 26 simulator. Switch back to macos-26 when capacity returns.
-    runs-on: macos-26-intel
+    # Apple silicon is 2-3x faster than macos-26-intel (the Intel run needed 35-60+ min). When arm64
+    # capacity is short (job never starts), switch to macos-26-intel: same Xcode 26.2 and iOS 26 simulator.
+    runs-on: macos-26
     timeout-minutes: 60
 
     steps:
