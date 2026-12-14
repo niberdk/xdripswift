@@ -95,8 +95,10 @@ struct RootHomeGlucoseReadingView: View {
             .lineLimit(1)
             HStack(spacing: 6) {
                 Circle().fill(readingColor).frame(width: 7, height: 7)
-                Text(state.deltaText)
-                Text("·")
+                if !state.deltaText.isEmpty {
+                    Text(state.deltaText)
+                    Text("·")
+                }
                 Text(state.minutesText + (state.minutesAgoText.isEmpty ? "" : " " + state.minutesAgoText))
             }
             .font(.system(size: 13))

@@ -73,16 +73,18 @@ enum ConstantsGlucoseChartSwiftUI {
     static let yAxisLabelOffsetX: CGFloat = 0
     static let yAxisLabelOffsetY: CGFloat = 0
     static let yAxisLabelWidth: CGFloat = 38
-    static let yAxisLabelPrimaryColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
-    static let yAxisLabelSecondaryColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
-    static let yAxisContextGridLineColor = Color.clear
-    static let yAxisLowHighLineColor = Color(white: 0.7).opacity(0.1)
-    static let yAxisUrgentLowHighLineColor = Color.clear
+    static let yAxisLabelPrimaryColor = Color(.colorPrimary)
+    static let yAxisLabelSecondaryColor = Color(.colorSecondary)
+    static let yAxisContextGridLineColor = Color(white: 0.3)
+    static let yAxisLowHighLineColor = Color(white: 0.7)
+    static let yAxisUrgentLowHighLineColor = Color(white: 0.6)
     
-    static let xAxisGridLineColor = Color.clear
-    static let xAxisLabelColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
+    static let xAxisGridLineColor = Color(white: 0.4)
+    static let xAxisLabelColor = Color(.colorSecondary)
+    // Home main chart only (A3): small tertiary time labels
+    static let homeXAxisLabelColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
     // separate midnight styling keeps day-boundary markers visible without changing normal gridlines
-    static let xAxisMidnightGridLineColor = Color.clear
+    static let xAxisMidnightGridLineColor = Color(white: 0.35)
     static let xAxisMidnightGridLineSize: Double = 1.25
     static let chartPlotBorderColor = Color.clear
     static let chartPlotBorderLineWidth: Double = 1.0
@@ -95,7 +97,7 @@ enum ConstantsGlucoseChartSwiftUI {
     static let xAxisLabelLastClippingInMinutes: Double = 12 * 60
     
     static let cornerRadius: CGFloat = 0
-    static let backgroundColor: Color = Color(red: 12 / 255, green: 12 / 255, blue: 14 / 255)
+    static let backgroundColor: Color = .black
     
     // Swift Charts `symbolSize` is area-based, so small changes here make a visible but controlled
     // difference to point diameter without changing every chart type's base size.

@@ -56,7 +56,6 @@ struct RootHomeLoopView: View {
     }
 
     var body: some View {
-        if hasDisplayedContent {
         HStack(spacing: 0) {
                 if state.showsIOB {
                     metricButton(isIOB: true)
@@ -92,15 +91,6 @@ struct RootHomeLoopView: View {
             transaction.animation = nil
         }
         .frame(maxHeight: .infinity)
-        }
-    }
-
-    private var hasDisplayedContent: Bool {
-        let hasIOB = state.showsIOB && state.iob.value != "- U" && state.iob.value != "-"
-        let hasCOB = state.showsCOB && state.cob.value != "- g" && state.cob.value != "-"
-        return hasIOB || hasCOB || (state.showsAIDStatus && (
-            state.statusSymbol != nil || state.showsActivityIndicator || state.showsStatusTimeAgo || state.showsUploaderBattery
-        ))
     }
 
     private func metricButton(isIOB: Bool) -> some View {

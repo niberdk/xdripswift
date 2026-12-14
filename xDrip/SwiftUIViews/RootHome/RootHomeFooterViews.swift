@@ -235,9 +235,9 @@ struct RootHomeDataSourceView: View {
                     .accessibilityLabel(sensorNoiseState.indicatorAccessibilityLabel)
                 }
 
-                if state.showsConnectionIcon || !sensorState.currentAge.isEmpty {
+                if state.showsConnectionIcon {
                     Circle()
-                        .fill(state.showsConnectionIcon ? state.connectionColor : sensorStatusColor)
+                        .fill(state.connectionColor)
                         .frame(width: 8, height: 8)
                 }
 
@@ -320,11 +320,6 @@ struct RootHomeDataSourceView: View {
         .frame(height: Layout.height)
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: action)
-    }
-
-    private var sensorStatusColor: Color {
-        sensorState.currentAgeColor == ConstantsAppColors.sensorText || sensorState.currentAgeColor == ConstantsAppColors.primaryText
-            ? ConstantsAppColors.normal : sensorState.currentAgeColor
     }
 
     private var dataSourceDetailText: String {

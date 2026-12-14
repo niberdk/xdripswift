@@ -729,31 +729,31 @@ struct GlucoseChartView: View {
             ForEach(yAxisContextValues, id: \.self) { contextValue in
                 RuleMark(y: .value("", contextValue))
                     .lineStyle(StrokeStyle(lineWidth: yAxisLineSize))
-                    .foregroundStyle(ConstantsGlucoseChartSwiftUI.yAxisContextGridLineColor)
+                    .foregroundStyle(usesMainChartYAxisContext ? Color.clear : ConstantsGlucoseChartSwiftUI.yAxisContextGridLineColor)
             }
 
             if chartType.yAxisShowUrgentLowHighLines(), domain.contains(urgentLowLimitInMgDl) {
                 RuleMark(y: .value("", urgentLowLimitInMgDl))
                     .lineStyle(StrokeStyle(lineWidth: yAxisLineSize, dash: [2 * yAxisLineSize, 6 * yAxisLineSize]))
-                    .foregroundStyle(chartType.yAxisUrgentLowHighLineColor())
+                    .foregroundStyle(usesMainChartYAxisContext ? Color.clear : chartType.yAxisUrgentLowHighLineColor())
             }
 
             if chartType.yAxisShowUrgentLowHighLines(), domain.contains(urgentHighLimitInMgDl) {
                 RuleMark(y: .value("", urgentHighLimitInMgDl))
                     .lineStyle(StrokeStyle(lineWidth: yAxisLineSize, dash: [2 * yAxisLineSize, 6 * yAxisLineSize]))
-                    .foregroundStyle(chartType.yAxisUrgentLowHighLineColor())
+                    .foregroundStyle(usesMainChartYAxisContext ? Color.clear : chartType.yAxisUrgentLowHighLineColor())
             }
 
             if domain.contains(lowLimitInMgDl) {
                 RuleMark(y: .value("", lowLimitInMgDl))
                     .lineStyle(StrokeStyle(lineWidth: yAxisLineSize, dash: [4 * yAxisLineSize, 3 * yAxisLineSize]))
-                    .foregroundStyle(chartType.yAxisLowHighLineColor())
+                    .foregroundStyle(usesMainChartYAxisContext ? Color.clear : chartType.yAxisLowHighLineColor())
             }
 
             if domain.contains(highLimitInMgDl) {
                 RuleMark(y: .value("", highLimitInMgDl))
                     .lineStyle(StrokeStyle(lineWidth: yAxisLineSize, dash: [4 * yAxisLineSize, 3 * yAxisLineSize]))
-                    .foregroundStyle(chartType.yAxisLowHighLineColor())
+                    .foregroundStyle(usesMainChartYAxisContext ? Color.clear : chartType.yAxisLowHighLineColor())
             }
 
             // Optional AGP background. These marks deliberately do not feed the y-domain above, so
@@ -990,7 +990,7 @@ struct GlucoseChartView: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                                 .opacity(shouldHideLabel ? 0 : 1)
-                                .foregroundStyle(ConstantsGlucoseChartSwiftUI.xAxisLabelColor)
+                                .foregroundStyle(usesMainChartYAxisContext ? ConstantsGlucoseChartSwiftUI.homeXAxisLabelColor : ConstantsGlucoseChartSwiftUI.xAxisLabelColor)
                                 .font(.footnote)
                                 .monospacedDigit()
                                 .frame(width: ConstantsGlucoseChartSwiftUI.xAxisLabelWidth, alignment: .center)
@@ -1000,7 +1000,7 @@ struct GlucoseChartView: View {
 
                     if chartType != .miniChart {
                         AxisGridLine()
-                            .foregroundStyle(ConstantsGlucoseChartSwiftUI.xAxisGridLineColor)
+                            .foregroundStyle(usesMainChartYAxisContext ? Color.clear : ConstantsGlucoseChartSwiftUI.xAxisGridLineColor)
                     }
                 }
             }
