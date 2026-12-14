@@ -25,3 +25,13 @@ extension XDripWidget.EntryView {
     }
 }
 
+
+/// Discreet monochrome glucose reading for the inline Lock Screen slot.
+struct AccessoryInlineView: View {
+    let entry: XDripWidget.Entry
+
+    var body: some View {
+        Text("\(entry.widgetState.bgValueStringInUserChosenUnit()) \(entry.widgetState.trendArrow())")
+            .lineLimit(1)
+    }
+}

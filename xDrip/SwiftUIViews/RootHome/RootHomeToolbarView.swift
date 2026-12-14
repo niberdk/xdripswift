@@ -17,7 +17,7 @@ struct RootHomeToolbarView: View {
 
     private enum Layout {
         static let buttonSize: CGFloat = 38
-        static let iconSize: CGFloat = 23
+        static let iconSize: CGFloat = 19
         static let horizontalPadding: CGFloat = 8
         static let verticalPadding: CGFloat = 3
     }
@@ -50,7 +50,7 @@ struct RootHomeToolbarView: View {
         let isEnabled = state.controls.sensorButtonEnabled
 
         return Image(systemName: "sensor.tag.radiowaves.forward")
-            .font(.system(size: Layout.iconSize, weight: .regular))
+            .font(.system(size: Layout.iconSize, weight: .light))
             .frame(width: Layout.buttonSize, height: Layout.buttonSize)
             .contentShape(Rectangle())
             .gesture(
@@ -85,7 +85,7 @@ struct RootHomeToolbarView: View {
 
     private func postProcessingToolbarButton() -> some View {
         Image(systemName: state.controls.postProcessingSystemImage)
-            .font(.system(size: Layout.iconSize, weight: .regular))
+            .font(.system(size: Layout.iconSize, weight: .light))
             .frame(width: Layout.buttonSize, height: Layout.buttonSize)
             .contentShape(Rectangle())
             .onTapGesture {
@@ -132,7 +132,7 @@ struct RootHomeToolbarView: View {
     /// keep-awake lock without also firing the tap action when the gesture completes.
     private func screenLockToolbarButton() -> some View {
         Image(systemName: state.isScreenLocked ? "lock.fill" : "lock")
-            .font(.system(size: Layout.iconSize, weight: .regular))
+            .font(.system(size: Layout.iconSize, weight: .light))
             .frame(width: Layout.buttonSize, height: Layout.buttonSize)
             .contentShape(Rectangle())
             .gesture(
@@ -164,7 +164,7 @@ struct RootHomeToolbarView: View {
     private func toolbarButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: Layout.iconSize, weight: .regular))
+                .font(.system(size: Layout.iconSize, weight: .light))
                 .frame(width: Layout.buttonSize, height: Layout.buttonSize)
         }
         .buttonStyle(.plain)

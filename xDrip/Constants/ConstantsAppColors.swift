@@ -13,11 +13,11 @@ enum ConstantsAppColors {
 
     // MARK: - Base
 
-    static let background = Color.black
-    static let groupedBackground = Color(white: 0.11)
-    static let primaryText = Color("colorPrimary")
-    static let secondaryText = Color("colorSecondary")
-    static let tertiaryText = Color("colorTertiary")
+    static let background = Color(red: 12 / 255, green: 12 / 255, blue: 14 / 255)
+    static let groupedBackground = Color(red: 21 / 255, green: 21 / 255, blue: 24 / 255)
+    static let primaryText = Color(white: 242 / 255)
+    static let secondaryText = Color(red: 138 / 255, green: 138 / 255, blue: 143 / 255)
+    static let tertiaryText = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
     static let disabledText = Color.gray
 
     // MARK: - Conventional rows
@@ -29,16 +29,16 @@ enum ConstantsAppColors {
 
     // MARK: - Status
 
-    static let normal = Color.green
-    static let warning = Color.yellow
+    static let normal = Color(red: 127 / 255, green: 211 / 255, blue: 168 / 255)
+    static let warning = Color(red: 224 / 255, green: 181 / 255, blue: 98 / 255)
     static let caution = Color.orange
-    static let urgent = Color.red
+    static let urgent = Color(red: 224 / 255, green: 122 / 255, blue: 122 / 255)
     static let accent = Color.blue
 
     // MARK: - Home
 
-    static let homePanelBackground = Color(white: 0.15)
-    static let toolbarIcon = Color.white
+    static let homePanelBackground = groupedBackground
+    static let toolbarIcon = secondaryText
     static let toolbarLockedIcon = urgent
     static let toolbarAction = warning
     static let toolbarDestructiveAction = urgent
@@ -50,7 +50,7 @@ enum ConstantsAppColors {
 
     // MARK: - Sensor
 
-    static let sensorText = Color(white: 0.67)
+    static let sensorText = secondaryText
     static let sensorProgress = Color.gray
     static let sensorWarning = warning
     static let sensorUrgent = caution
@@ -64,9 +64,9 @@ enum ConstantsAppColors {
     // MARK: - Statistics
 
     /// SwiftUI-native statistics colours used by pie charts and TIR value labels.
-    static let statisticsLow = Color.red
-    static let statisticsInRange = Color.green
-    static let statisticsHigh = Color.yellow
+    static let statisticsLow = Color(red: 224 / 255, green: 122 / 255, blue: 122 / 255)
+    static let statisticsInRange = Color(red: 127 / 255, green: 211 / 255, blue: 168 / 255)
+    static let statisticsHigh = Color(red: 224 / 255, green: 181 / 255, blue: 98 / 255)
 
     // MARK: - AGP
 

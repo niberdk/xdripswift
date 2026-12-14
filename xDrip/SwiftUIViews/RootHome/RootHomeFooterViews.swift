@@ -235,9 +235,9 @@ struct RootHomeDataSourceView: View {
                     .accessibilityLabel(sensorNoiseState.indicatorAccessibilityLabel)
                 }
 
-                if state.showsConnectionIcon {
+                if state.showsConnectionIcon || !sensorState.currentAge.isEmpty {
                     Circle()
-                        .fill(state.connectionColor)
+                        .fill(state.showsConnectionIcon ? state.connectionColor : sensorStatusColor)
                         .frame(width: 8, height: 8)
                 }
 
@@ -250,20 +250,20 @@ struct RootHomeDataSourceView: View {
                 if let mode = state.dexcomConnectionMode {
                     Image(systemName: mode.systemImage)
                         .foregroundStyle(mode.color)
-                        .font(.system(size: 14))
+                        .font(.system(size: 13))
                         .accessibilityLabel(dexcomModeAccessibilityLabel(mode))
                 }
 
                 if state.showsWatchCollectorIcon {
                     Image(systemName: ConstantsDirectWatch.watchSymbol(for: state.watchCollectorHealth))
-                        .font(.system(size: 14))
+                        .font(.system(size: 13))
                         .foregroundStyle(ConstantsDirectWatch.statusColor(for: state.watchCollectorHealth))
                         .fixedSize()
                         .accessibilityLabel(state.watchCollectorHealth.title)
                 }
 
                 Text(state.title)
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.system(size: 13))
                     .foregroundStyle(ConstantsAppColors.dataSourceText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -281,7 +281,7 @@ struct RootHomeDataSourceView: View {
                         Text(offset)
                         Text(")")
                     }
-                    .font(.system(size: 14))
+                    .font(.system(size: 13))
                     .foregroundStyle(state.adjustmentOffsetColor)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -292,7 +292,7 @@ struct RootHomeDataSourceView: View {
                 }
 
                 Text(dataSourceDetailText)
-                    .font(.system(size: 14))
+                    .font(.system(size: 13))
                     .foregroundStyle(dataSourceDetailColor)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -300,7 +300,7 @@ struct RootHomeDataSourceView: View {
 
                 if let systemImage = state.detailSystemImage, sensorState.currentAge.isEmpty {
                     Image(systemName: systemImage)
-                        .font(.system(size: 14))
+                        .font(.system(size: 13))
                         .foregroundStyle(state.detailSystemImageColor)
                         .fixedSize()
                         .accessibilityLabel(state.detailSystemImageAccessibilityLabel)
@@ -308,7 +308,7 @@ struct RootHomeDataSourceView: View {
 
                 if let maxAgeText {
                     Text(maxAgeText)
-                        .font(.system(size: 14))
+                        .font(.system(size: 13))
                         .foregroundStyle(ConstantsAppColors.dataSourceText)
                         .monospacedDigit()
                         .lineLimit(1)
@@ -322,6 +322,11 @@ struct RootHomeDataSourceView: View {
         .onTapGesture(count: 2, perform: action)
     }
 
+    private var sensorStatusColor: Color {
+        sensorState.currentAgeColor == ConstantsAppColors.sensorText || sensorState.currentAgeColor == ConstantsAppColors.primaryText
+            ? ConstantsAppColors.normal : sensorState.currentAgeColor
+    }
+
     private var dataSourceDetailText: String {
         sensorState.currentAge.isEmpty ? state.detail : sensorState.currentAge
     }
@@ -331,7 +336,7 @@ struct RootHomeDataSourceView: View {
     }
 
     private var dataSourceDetailColor: Color {
-        sensorState.currentAge.isEmpty ? state.detailColor : sensorState.currentAgeColor
+        sensorState.currentAge.isEmpty ? state.detailColor : (sensorState.currentAgeColor == ConstantsAppColors.primaryText ? ConstantsAppColors.secondaryText : sensorState.currentAgeColor)
     }
 
     private func dexcomModeAccessibilityLabel(_ mode: DexcomConnectionMode) -> String {

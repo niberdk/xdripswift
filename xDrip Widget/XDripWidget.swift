@@ -23,6 +23,7 @@ struct XDripWidget: Widget {
                 .systemSmall,
                 .systemMedium,
                 .systemLarge,
+                .accessoryInline,
                 .accessoryCircular,
                 .accessoryRectangular
             ])

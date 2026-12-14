@@ -73,18 +73,18 @@ enum ConstantsGlucoseChartSwiftUI {
     static let yAxisLabelOffsetX: CGFloat = 0
     static let yAxisLabelOffsetY: CGFloat = 0
     static let yAxisLabelWidth: CGFloat = 38
-    static let yAxisLabelPrimaryColor = Color(.colorPrimary)
-    static let yAxisLabelSecondaryColor = Color(.colorSecondary)
-    static let yAxisContextGridLineColor = Color(white: 0.3)
-    static let yAxisLowHighLineColor = Color(white: 0.7)
-    static let yAxisUrgentLowHighLineColor = Color(white: 0.6)
+    static let yAxisLabelPrimaryColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
+    static let yAxisLabelSecondaryColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
+    static let yAxisContextGridLineColor = Color.clear
+    static let yAxisLowHighLineColor = Color(white: 0.7).opacity(0.1)
+    static let yAxisUrgentLowHighLineColor = Color.clear
     
-    static let xAxisGridLineColor = Color(white: 0.4)
-    static let xAxisLabelColor = Color(.colorSecondary)
+    static let xAxisGridLineColor = Color.clear
+    static let xAxisLabelColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
     // separate midnight styling keeps day-boundary markers visible without changing normal gridlines
-    static let xAxisMidnightGridLineColor = Color(white: 0.35)
+    static let xAxisMidnightGridLineColor = Color.clear
     static let xAxisMidnightGridLineSize: Double = 1.25
-    static let chartPlotBorderColor = Color(white: 0.5)
+    static let chartPlotBorderColor = Color.clear
     static let chartPlotBorderLineWidth: Double = 1.0
     // x-axis labels use a fixed width, so the negative offset visually centers the hour over its gridline
     static let xAxisLabelOffsetX: CGFloat = -25
@@ -95,7 +95,7 @@ enum ConstantsGlucoseChartSwiftUI {
     static let xAxisLabelLastClippingInMinutes: Double = 12 * 60
     
     static let cornerRadius: CGFloat = 0
-    static let backgroundColor: Color = .black
+    static let backgroundColor: Color = Color(red: 12 / 255, green: 12 / 255, blue: 14 / 255)
     
     // Swift Charts `symbolSize` is area-based, so small changes here make a visible but controlled
     // difference to point diameter without changing every chart type's base size.
@@ -127,15 +127,15 @@ enum ConstantsGlucoseChartSwiftUI {
     static let yAxisLowContextMinimumUrgentLowInMgDl: Double = 50
     static let yAxisMainChartContextTopPaddingInMgDl: Double = 8
     static let yAxisUpperContextGridLinesInMgDl = [150.0, 200.0, 250.0, 300.0, 350.0, 400.0]
-    static let yAxisMainChartObjectiveLabelFontSize: CGFloat = 15
-    static let yAxisMainChartSecondaryLabelFontSize: CGFloat = 14
+    static let yAxisMainChartObjectiveLabelFontSize: CGFloat = 11
+    static let yAxisMainChartSecondaryLabelFontSize: CGFloat = 11
     // the main y-axis keeps a fixed trailing lane for each unit. Values in mmol/L need room for
     // four-character labels such as "10.0", while mg/dL normally uses three digits
     static let yAxisMainChartLabelWidthInMgDl: CGFloat = 30
     static let yAxisMainChartLabelWidthInMmol: CGFloat = 38
     static let yAxisMainChartLabelOffsetX: CGFloat = 0
-    static let yAxisMainChartObjectiveLabelColor = Color.white
-    static let yAxisMainChartDimmedLabelColor = Color.gray
+    static let yAxisMainChartObjectiveLabelColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
+    static let yAxisMainChartDimmedLabelColor = Color(red: 110 / 255, green: 110 / 255, blue: 116 / 255)
 
 
     // ------------------------------------------
@@ -145,9 +145,9 @@ enum ConstantsGlucoseChartSwiftUI {
     static let miniChartViewHeight: CGFloat = 48
     static let miniChartHoursToShow: Double = 24
     static let miniChartGlucoseCircleDiameter: Double = 3
-    static let miniChartBackgroundColor: Color = .black
+    static let miniChartBackgroundColor: Color = Color(red: 21 / 255, green: 21 / 255, blue: 24 / 255)
     static let miniChartYAxisLineSize: Double = 0.5
-    static let miniChartXAxisMidnightLineColor = Color(white: 0.3)
+    static let miniChartXAxisMidnightLineColor = Color.clear
     static let miniChartXAxisMidnightLineSize: Double = 1.25
 
     // optional overview window, used by the home mini-chart to provide

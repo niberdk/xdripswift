@@ -42,6 +42,8 @@ extension XDripWidget {
                     systemMediumView
                 case .systemLarge:
                     systemLargeView
+                case .accessoryInline:
+                    AccessoryInlineView(entry: entry)
                 case .accessoryCircular:
                     accessoryCircularView
                 case .accessoryRectangular:

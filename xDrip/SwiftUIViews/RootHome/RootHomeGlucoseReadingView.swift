@@ -25,6 +25,16 @@ struct RootHomeGlucoseReadingView: View {
     }
 
     var body: some View {
+        Group {
+            if isScreenLocked {
+                lockedReading
+            } else {
+                normalReading
+            }
+        }
+    }
+
+    private var lockedReading: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 ageText
@@ -62,6 +72,53 @@ struct RootHomeGlucoseReadingView: View {
                 .allowsTightening(true)
                 .frame(maxWidth: .infinity)
         }
+    }
+
+    private var normalReading: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(readingParts.first.map(String.init) ?? state.valueText)
+                    .font(.system(size: 72, weight: .light))
+                    .tracking(-2)
+                    .foregroundStyle(readingColor == ConstantsAppColors.normal ? ConstantsAppColors.primaryText : readingColor)
+                    .strikethrough(state.valueHasStrikethrough, color: readingColor)
+                    .minimumScaleFactor(0.2)
+                Text(UserDefaults.standard.bloodGlucoseUnitIsMgDl ? Texts_Common.mgdl : Texts_Common.mmol)
+                    .font(.system(size: 15))
+                    .foregroundStyle(ConstantsAppColors.secondaryText)
+                if readingParts.count > 1 {
+                    Text(readingParts.dropFirst().joined(separator: " "))
+                        .font(.system(size: 28, weight: .light))
+                        .foregroundStyle(readingColor)
+                }
+            }
+            .lineLimit(1)
+            HStack(spacing: 6) {
+                Circle().fill(readingColor).frame(width: 7, height: 7)
+                Text(state.deltaText)
+                Text("·")
+                Text(state.minutesText + (state.minutesAgoText.isEmpty ? "" : " " + state.minutesAgoText))
+            }
+            .font(.system(size: 13))
+            .foregroundStyle(ConstantsAppColors.secondaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Layout.infoHorizontalPadding)
+    }
+
+    private var readingParts: [Substring] { state.valueText.split(separator: " ") }
+
+    private var readingColor: Color {
+        // Preserve stale/no-data styling; classify the displayed value in the user's unit.
+        guard !state.valueHasStrikethrough, state.valueColor != ConstantsAppColors.disabledText,
+              let value = Double((readingParts.first.map(String.init) ?? "").replacingOccurrences(of: ",", with: ".")) else {
+            return state.valueColor
+        }
+        let isMgDl = UserDefaults.standard.bloodGlucoseUnitIsMgDl
+        let low = UserDefaults.standard.lowMarkValue.mgDlToMmol(mgDl: isMgDl).bgValueRounded(mgDl: isMgDl)
+        return value <= low ? ConstantsAppColors.urgent : state.valueColor
     }
 
     @ViewBuilder

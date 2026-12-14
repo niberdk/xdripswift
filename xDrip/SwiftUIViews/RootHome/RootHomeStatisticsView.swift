@@ -28,7 +28,7 @@ private extension EnvironmentValues {
     }
 }
 
-/// Statistics values and time-in-range pie chart for the selected period.
+/// Statistics values and time-in-range bar for the selected period.
 struct RootHomeStatisticsView: View {
     let state: RootHomeStatisticsState
     let statisticsDays: Int
@@ -39,33 +39,21 @@ struct RootHomeStatisticsView: View {
     var pieSpacing: CGFloat = 6
 
     private enum Layout {
-        static let rowHeight: CGFloat = 80
+        static let rowHeight: CGFloat = 122
         static let verticalPadding: CGFloat = 5
         static let pieSize: CGFloat = 48
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            RootHomeStatisticsColumn(top: state.low, bottom: state.average, limitText: state.lowLimitText)
-            RootHomeStatisticsColumn(top: state.inRange, bottom: state.gmi, limitText: "")
-            RootHomeStatisticsColumn(top: state.high, bottom: state.cv, limitText: state.highLimitText)
-
-            VStack(spacing: pieSpacing) {
-                ZStack {
-                    RootHomePieChartView(
-                        low: state.lowPercentage,
-                        inRange: state.inRangePercentage,
-                        high: state.highPercentage,
-                        easterEgg: state.easterEgg
-                    )
-
-                    if state.showsActivityIndicator {
-                        ProgressView()
-                            .tint(ConstantsAppColors.primaryText)
-                    }
+        VStack(spacing: 6) {
+            HStack {
+                if let easterEgg = state.easterEgg {
+                    Text(easterEgg.rawValue).accessibilityHidden(true)
                 }
-                .frame(height: Layout.pieSize)
-
+                if state.showsActivityIndicator {
+                    ProgressView().tint(ConstantsAppColors.primaryText)
+                }
+                Spacer(minLength: 0)
                 // The menu Picker ignores the requested label font, so provide its label directly.
                 Menu {
                     Picker(
@@ -91,11 +79,29 @@ struct RootHomeStatisticsView: View {
                 .fixedSize(horizontal: true, vertical: false)
                 .accessibilityLabel(Texts_SettingsView.labelDaysToUseStatisticsTitle)
             }
-            .frame(maxWidth: .infinity)
+            RootHomePieChartView(low: state.lowPercentage, inRange: state.inRangePercentage, high: state.highPercentage)
+            HStack(spacing: 4) {
+                rangeLabel(state.low, limit: state.lowLimitText)
+                Text("·")
+                rangeLabel(state.inRange)
+                Text("·")
+                rangeLabel(state.high, limit: state.highLimitText)
+            }
+            .font(.system(size: 12 * textScale))
+            .foregroundStyle(ConstantsAppColors.secondaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            HStack(spacing: 0) {
+                RootHomeStatisticsMetricView(metric: state.average)
+                RootHomeStatisticsMetricView(metric: state.gmi)
+                RootHomeStatisticsMetricView(metric: state.cv)
+            }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, Layout.verticalPadding)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
         .frame(height: Self.preferredHeight(for: textScale, metricSpacing: metricSpacing))
+        .background(ConstantsAppColors.homePanelBackground, in: RoundedRectangle(cornerRadius: 16))
         .contentShape(Rectangle())
         .onTapGesture(count: 2, perform: action)
         .transaction { transaction in
@@ -104,6 +110,12 @@ struct RootHomeStatisticsView: View {
         }
         .environment(\.rootHomeStatisticsTextScale, textScale)
         .environment(\.rootHomeStatisticsMetricSpacing, metricSpacing)
+    }
+
+    private func rangeLabel(_ metric: RootHomeMetricState, limit: String = "") -> some View {
+        Text(metric.value + " " + metric.title)
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(metric.title + " " + limit + " " + metric.value)
     }
 
     static func preferredHeight(for textScale: CGFloat, metricSpacing: CGFloat = 10) -> CGFloat {
@@ -139,8 +151,8 @@ struct RootHomeStatisticsMetricView: View {
         VStack(spacing: 2) {
             HStack(spacing: 2) {
                 Text(metric.title)
-                    .font(.system(size: 12 * textScale, weight: .bold))
-                    .foregroundStyle(ConstantsAppColors.primaryText)
+                    .font(.system(size: 12 * textScale))
+                    .foregroundStyle(ConstantsAppColors.tertiaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
 
@@ -155,7 +167,7 @@ struct RootHomeStatisticsMetricView: View {
             .frame(maxWidth: .infinity, alignment: .center)
 
             Text(metric.value)
-                .font(.system(size: 12 * textScale))
+                .font(.system(size: 17 * textScale, weight: .semibold))
                 .foregroundStyle(metric.valueColor)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -165,71 +177,29 @@ struct RootHomeStatisticsMetricView: View {
     }
 }
 
-/// Time-in-range pie chart drawn from low, in-range and high percentages.
+/// Time-in-range proportions; zero-width categories do not reserve a gap.
 struct RootHomePieChartView: View {
     let low: Double
     let inRange: Double
     let high: Double
-    var easterEgg: RootHomeStatisticsEasterEgg?
 
     var body: some View {
-        ZStack {
-            if let easterEgg {
-                // leave a 16pt inner radius for the emoji, matching the original easter egg
-                Circle()
-                    .strokeBorder(ConstantsAppColors.statisticsInRange, lineWidth: 10)
-                Text(easterEgg.rawValue)
-                    .font(.system(size: 26))
-                    .accessibilityHidden(true)
-                    .allowsHitTesting(false)
-            } else if total > 0 {
-                RootHomePieSlice(startAngle: .degrees(referenceAngle), endAngle: .degrees(referenceAngle + inRangeAngle))
-                    .fill(ConstantsAppColors.statisticsInRange)
-
-                RootHomePieSlice(startAngle: .degrees(referenceAngle + inRangeAngle), endAngle: .degrees(referenceAngle + inRangeAngle + lowAngle))
-                    .fill(ConstantsAppColors.statisticsLow)
-
-                RootHomePieSlice(startAngle: .degrees(referenceAngle + inRangeAngle + lowAngle), endAngle: .degrees(referenceAngle + 360))
-                    .fill(ConstantsAppColors.statisticsHigh)
-            } else {
-                Circle()
-                    .fill(ConstantsAppColors.homePanelBackground)
+        GeometryReader { geometry in
+            let values = [max(0, low), max(0, inRange), max(0, high)]
+            let colors = [ConstantsAppColors.statisticsLow, ConstantsAppColors.statisticsInRange, ConstantsAppColors.statisticsHigh]
+            let total = values.reduce(0, +)
+            let gaps = CGFloat(max(0, values.filter { $0 > 0 }.count - 1)) * 2
+            HStack(spacing: 2) {
+                ForEach(values.indices, id: \.self) { index in
+                    if values[index] > 0, total > 0 {
+                        Capsule()
+                            .fill(colors[index])
+                            .frame(width: max(0, geometry.size.width - gaps) * CGFloat(values[index] / total))
+                    }
+                }
             }
         }
-        .frame(width: 52, height: 52)
-    }
-
-    private var total: Double {
-        low + inRange + high
-    }
-
-    private var inRangeAngle: Double {
-        360 * inRange / total
-    }
-
-    private var lowAngle: Double {
-        360 * low / total
-    }
-
-    private var referenceAngle: Double {
-        90 - (inRangeAngle / 2)
-    }
-}
-
-/// One percentage slice in the Home time-in-range pie chart.
-struct RootHomePieSlice: Shape {
-    let startAngle: Angle
-    let endAngle: Angle
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let radius = min(rect.width, rect.height) / 2
-
-        path.move(to: center)
-        path.addArc(center: center, radius: radius, startAngle: startAngle, endAngle: endAngle, clockwise: false)
-        path.closeSubpath()
-
-        return path
+        .frame(height: 8)
+        .accessibilityHidden(true)
     }
 }

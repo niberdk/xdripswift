@@ -38,7 +38,7 @@ struct RootHomePumpView: View {
         .frame(width: Self.preferredWidth)
         .frame(maxHeight: .infinity)
         .background(panelBackground(isHistorical: state.isHistorical))
-        .clipShape(RoundedRectangle(cornerRadius: ConstantsHomeView.standardCornerRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -56,6 +56,7 @@ struct RootHomeLoopView: View {
     }
 
     var body: some View {
+        if hasDisplayedContent {
         HStack(spacing: 0) {
                 if state.showsIOB {
                     metricButton(isIOB: true)
@@ -77,7 +78,7 @@ struct RootHomeLoopView: View {
             .frame(maxWidth: .infinity)
             .frame(height: Layout.height)
             .background(panelBackground(isHistorical: state.isHistorical))
-            .clipShape(RoundedRectangle(cornerRadius: ConstantsHomeView.standardCornerRadius, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .buttonStyle(.plain)
         .sheet(isPresented: $showsMetricDetails) {
             NavigationStack {
@@ -91,6 +92,15 @@ struct RootHomeLoopView: View {
             transaction.animation = nil
         }
         .frame(maxHeight: .infinity)
+        }
+    }
+
+    private var hasDisplayedContent: Bool {
+        let hasIOB = state.showsIOB && state.iob.value != "- U" && state.iob.value != "-"
+        let hasCOB = state.showsCOB && state.cob.value != "- g" && state.cob.value != "-"
+        return hasIOB || hasCOB || (state.showsAIDStatus && (
+            state.statusSymbol != nil || state.showsActivityIndicator || state.showsStatusTimeAgo || state.showsUploaderBattery
+        ))
     }
 
     private func metricButton(isIOB: Bool) -> some View {

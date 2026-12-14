@@ -41,6 +41,7 @@ final class DesignShotsWidgetTests: XCTestCase {
         // Lock screen accessories first, home screen widgets after, so a problem in the larger
         // ones can never cost us the accessory pictures.
         let families: [(name: String, family: WidgetFamily, size: CGSize)] = [
+            ("widget-accessoryInline", .accessoryInline, CGSize(width: 172, height: 26)),
             ("widget-accessoryCircular", .accessoryCircular, CGSize(width: 76, height: 76)),
             ("widget-accessoryRectangular", .accessoryRectangular, CGSize(width: 172, height: 76)),
             ("widget-systemSmall", .systemSmall, CGSize(width: 158, height: 158)),
@@ -48,8 +49,7 @@ final class DesignShotsWidgetTests: XCTestCase {
         ]
 
         for item in families {
-            let view = XDripWidget.EntryView(entry: entry)
-                .environment(\.widgetFamily, item.family)
+            let view = familyView(item.family, entry: entry)
                 .frame(width: item.size.width, height: item.size.height)
                 .background(Color(white: 0.16))
                 .ignoresSafeArea()
@@ -57,4 +57,24 @@ final class DesignShotsWidgetTests: XCTestCase {
             attachShot(image, name: item.name)
         }
     }
+
+    @ViewBuilder
+    private func familyView(_ family: WidgetFamily, entry: XDripWidget.Entry) -> some View {
+        // Existing families are computed views on EntryView, not standalone view structs.
+        switch family {
+        case .accessoryInline:
+            AccessoryInlineView(entry: entry)
+        case .accessoryCircular:
+            XDripWidget.EntryView(entry: entry).accessoryCircularView
+        case .accessoryRectangular:
+            XDripWidget.EntryView(entry: entry).accessoryRectangularView
+        case .systemSmall:
+            XDripWidget.EntryView(entry: entry).systemSmallView
+        case .systemMedium:
+            XDripWidget.EntryView(entry: entry).systemMediumView
+        default:
+            EmptyView()
+        }
+    }
+
 }
