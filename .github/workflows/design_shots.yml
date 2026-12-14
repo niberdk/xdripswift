@@ -31,8 +31,8 @@ jobs:
     name: Render Home screenshots
     # Apple silicon is 2-3x faster than macos-26-intel (the Intel run needed 35-60+ min). When arm64
     # capacity is short (job never starts), switch to macos-26-intel: same Xcode 26.2 and iOS 26 simulator.
-    runs-on: macos-26
-    timeout-minutes: 60
+    runs-on: macos-26-intel  # arm64 capacity kept cancelling queued jobs (14/12)
+    timeout-minutes: 100
 
     steps:
       - name: Select Xcode version
