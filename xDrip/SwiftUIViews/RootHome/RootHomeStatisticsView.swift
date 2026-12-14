@@ -113,10 +113,13 @@ struct RootHomeStatisticsView: View {
     }
 
     private func rangeLabel(_ metric: RootHomeMetricState, color: Color, limit: String = "") -> some View {
-        (Text(metric.value).foregroundColor(color)
-            + Text(" " + metric.title).foregroundColor(ConstantsAppColors.secondaryText))
+        // ponytail: split into typed parts, the one-expression version timed out the type checker
+        let value: Text = Text(metric.value).foregroundColor(color)
+        let title: Text = Text(" " + metric.title).foregroundColor(ConstantsAppColors.secondaryText)
+        let label: String = metric.title + " " + limit + " " + metric.value
+        return (value + title)
             .frame(maxWidth: .infinity)
-            .accessibilityLabel(metric.title + " " + limit + " " + metric.value)
+            .accessibilityLabel(label)
     }
 
     static func preferredHeight(for textScale: CGFloat, metricSpacing: CGFloat = 10) -> CGFloat {
